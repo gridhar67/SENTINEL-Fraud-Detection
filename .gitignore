@@ -12,3 +12,6 @@ wheels/
 submission_1_0.9471.csv
 
 sentinel/tsconfig.tsbuildinfo
+
+pyproject.toml
+uv.lock
