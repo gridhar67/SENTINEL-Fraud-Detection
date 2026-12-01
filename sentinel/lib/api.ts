@@ -2,7 +2,9 @@ export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
   "https://sentinel-backend-six.vercel.app"
 ).replace(/\/+$/, "");
-export const PREDICT_ENDPOINT='${API_URL}/predict';
+
+export const PREDICT_ENDPOINT = `${API_URL}/predict`;
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -82,7 +84,7 @@ export async function checkBackendHealth(): Promise<BackendHealth> {
       return { status: "offline" };
     }
 
-    const data = await response.json();
+    await response.json();
 
     return {
       status: "online",
@@ -109,11 +111,13 @@ export async function predictTransaction(
   });
 
   if (!response.ok) {
-  const errorText = await response.text();
-  throw new ApiError(
-    `SENTINEL API Error: ${errorText}`,
-    response.status
-  );
-}
+    const errorText = await response.text();
+
+    throw new ApiError(
+      `SENTINEL API Error: ${errorText}`,
+      response.status
+    );
+  }
+
   return response.json();
 }
