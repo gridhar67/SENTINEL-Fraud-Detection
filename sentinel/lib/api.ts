@@ -1,4 +1,7 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+export const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://sentinel-fraud-detection-m8cw-abwpdw4b0.vercel.app"
+).replace(/\/+$/, "");
 export const PREDICT_ENDPOINT='${API_URL}/predict';
 export class ApiError extends Error {
   constructor(
@@ -94,7 +97,7 @@ export async function predictTransaction(
   transactionId: string,
   features: SentinelFeatures
 ): Promise<SentinelResponse> {
-  const response = await fetch(`${API_URL}/predict`, {
+  const response = await fetch(PREDICT_ENDPOINT, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
