@@ -10,6 +10,7 @@ export interface PredictionResponse {
   TransactionID: string
   Fraud_Probability: number
   Fraud_Percentage: number
+  Prediction: number
   Risk_Level: string
   Result: string
   Message: string

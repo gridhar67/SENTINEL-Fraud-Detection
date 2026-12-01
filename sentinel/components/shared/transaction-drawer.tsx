@@ -109,9 +109,18 @@ export function TransactionDrawer({ record, onClose }: { record: TxRecord | null
                 <>
                   <h3 className="mt-6 text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">Request features</h3>
                   <dl className="mt-2 divide-y divide-border">
-                    {Object.entries(record.input).map(([key, value]) => (
-                      <Row key={key} label={key} value={value} mono />
-                    ))}
+{Object.entries(record.input).map(([key, value]) => (
+<Row
+    key={key}
+    label={key}
+    value={
+      value !== null && typeof value === 'object'
+        ? JSON.stringify(value)
+        : String(value ?? '—')
+    }
+    mono
+  />
+))}
                   </dl>
                 </>
               )}

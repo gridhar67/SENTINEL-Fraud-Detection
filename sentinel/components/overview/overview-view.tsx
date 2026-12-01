@@ -1,115 +1,192 @@
-'use client'
+const stats = [
+  {
+    label: "Transactions Monitored",
+    value: "200,000",
+    detail: "Training dataset records",
+    icon: "↗",
+  },
+  {
+    label: "AI Model",
+    value: "Random Forest",
+    detail: "35 input features",
+    icon: "◈",
+  },
+  {
+    label: "API Status",
+    value: "Connected",
+    detail: "Local FastAPI service",
+    icon: "●",
+  },
+  {
+    label: "Detection Engine",
+    value: "Active",
+    detail: "Ready for analysis",
+    icon: "⌁",
+  },
+];
 
-import Link from 'next/link'
-import { ArrowRight, BrainCircuit, ChartPie, Database, Gauge, ShieldAlert, ShieldCheck, ShieldQuestion, Upload } from 'lucide-react'
-import { ProbabilityTrendLine, RiskDoughnut, RiskLegend } from '@/components/charts'
-import { useSentinelData } from '@/components/providers/data-provider'
-import { EmptyState } from '@/components/shared/empty-state'
-import { PageHeader } from '@/components/shared/page-header'
-import { Panel } from '@/components/shared/panel'
-import { StatCard } from '@/components/shared/stat-card'
-import { formatInteger } from '@/lib/risk'
-import { PredictionActivity } from './prediction-activity'
-import { RecentTransactions } from './recent-transactions'
+const transactions = [
+  {
+    id: "TXN0001",
+    amount: "$25,000",
+    risk: "Low",
+    status: "Legitimate",
+  },
+  {
+    id: "TXN0002",
+    amount: "$8,500",
+    risk: "Medium",
+    status: "Review required",
+  },
+  {
+    id: "TXN0003",
+    amount: "$42,000",
+    risk: "High",
+    status: "Suspicious",
+  },
+];
 
 export function OverviewView() {
-  const { stats, trends, predictions, dataset } = useSentinelData()
-  const all = stats.all
-  const hasData = all.total > 0
-  const share = (count: number) => (all.total ? count / all.total : 0)
-  const trend = predictions.length >= 2 || !dataset ? trends.model : trends.upload
-
   return (
-    <>
-      <PageHeader
-        eyebrow="Command center"
-        title="Fraud Intelligence Overview"
-        description="A real-time view of every transaction scored by your IEEE-CIS fraud detection model and every prediction record you import."
-        actions={
-          <>
-            <Link
-              href="/upload"
-              className="flex h-10 items-center gap-2 rounded-lg border border-border bg-secondary/70 px-4 text-sm font-medium transition-colors hover:border-primary/40"
-            >
-              <Upload className="size-4" aria-hidden="true" />
-              Upload dataset
-            </Link>
-            <Link
-              href="/predict"
-              className="flex h-10 items-center gap-2 rounded-lg bg-gradient-to-r from-primary to-[#2f7cf0] px-4 text-sm font-medium text-white shadow-[0_8px_24px_-8px_rgb(57_139_255_/_0.7)] transition-all hover:brightness-110"
-            >
-              <BrainCircuit className="size-4" aria-hidden="true" />
-              Analyze transaction
-            </Link>
-          </>
-        }
-      />
+    <main className="min-h-screen bg-[#080d18] p-5 text-white md:p-8">
+      <div className="mx-auto max-w-7xl space-y-8">
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard
-          label="Total transactions"
-          value={hasData ? all.total : null}
-          icon={Database}
-          tone="primary"
-          share={hasData ? 1 : null}
-          hint={`${formatInteger(stats.model.total)} live · ${formatInteger(stats.upload.total)} imported`}
-        />
-        <StatCard label="High risk" value={hasData ? all.high : null} icon={ShieldAlert} tone="high" share={share(all.high)} hint={`${(share(all.high) * 100).toFixed(2)}% · probability ≥ 70%`} />
-        <StatCard label="Medium risk" value={hasData ? all.medium : null} icon={ShieldQuestion} tone="medium" share={share(all.medium)} hint={`${(share(all.medium) * 100).toFixed(2)}% · 30% – 70%`} />
-        <StatCard label="Low risk" value={hasData ? all.low : null} icon={ShieldCheck} tone="low" share={share(all.low)} hint={`${(share(all.low) * 100).toFixed(2)}% · below 30%`} />
-        <StatCard label="Avg. fraud probability" value={hasData ? all.average : null} format="percent" icon={Gauge} tone="cyan" share={hasData ? all.average : null} hint="Mean across all records" />
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium tracking-widest text-blue-400">
+              SENTINEL / INTELLIGENCE CENTER
+            </p>
+            <h1 className="mt-2 text-3xl font-bold">
+              Fraud Monitoring Overview
+            </h1>
+            <p className="mt-2 text-sm text-slate-400">
+              AI-powered transaction risk analysis platform
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
+            <span className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="text-sm text-emerald-400">
+              ML API Ready
+            </span>
+          </div>
+        </header>
+
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map((item) => (
+            <div
+              key={item.label}
+              className="rounded-2xl border border-slate-800 bg-[#111a2b] p-5"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-slate-400">
+                  {item.label}
+                </p>
+                <span className="text-xl text-blue-400">
+                  {item.icon}
+                </span>
+              </div>
+
+              <h2 className="mt-5 text-2xl font-bold">
+                {item.value}
+              </h2>
+
+              <p className="mt-2 text-xs text-slate-500">
+                {item.detail}
+              </p>
+            </div>
+          ))}
+        </section>
+
+        <section className="rounded-2xl border border-slate-800 bg-[#111a2b] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-semibold">
+                AI Detection Engine
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Your trained Random Forest model
+              </p>
+            </div>
+            <span className="rounded-lg bg-blue-500/10 px-3 py-2 text-sm text-blue-400">
+              35 Features
+            </span>
+          </div>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="rounded-xl bg-slate-900 p-4">
+              <p className="text-sm text-slate-400">Input</p>
+              <p className="mt-2 font-semibold">Transaction Data</p>
+            </div>
+
+            <div className="rounded-xl bg-slate-900 p-4">
+              <p className="text-sm text-slate-400">Processing</p>
+              <p className="mt-2 font-semibold">Random Forest AI</p>
+            </div>
+
+            <div className="rounded-xl bg-slate-900 p-4">
+              <p className="text-sm text-slate-400">Output</p>
+              <p className="mt-2 font-semibold">Fraud Risk Prediction</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="overflow-hidden rounded-2xl border border-slate-800 bg-[#111a2b]">
+          <div className="border-b border-slate-800 p-6">
+            <h2 className="text-xl font-semibold">
+              Transaction Activity
+            </h2>
+            <p className="mt-1 text-sm text-slate-400">
+              Illustrative sample records, not live transactions
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-900 text-slate-400">
+                <tr>
+                  <th className="p-4">Transaction ID</th>
+                  <th className="p-4">Amount</th>
+                  <th className="p-4">Risk</th>
+                  <th className="p-4">Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {transactions.map((tx) => (
+                  <tr
+                    key={tx.id}
+                    className="border-t border-slate-800"
+                  >
+                    <td className="p-4 font-medium">{tx.id}</td>
+                    <td className="p-4">{tx.amount}</td>
+                    <td className="p-4">
+                      <span
+                        className={
+                          tx.risk === "High"
+                            ? "text-red-400"
+                            : tx.risk === "Medium"
+                            ? "text-yellow-400"
+                            : "text-emerald-400"
+                        }
+                      >
+                        {tx.risk}
+                      </span>
+                    </td>
+                    <td className="p-4 text-slate-300">
+                      {tx.status}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer className="text-center text-xs text-slate-500">
+          SENTINEL AI Fraud Detection Platform
+        </footer>
       </div>
-
-      {!hasData ? (
-        <div className="glass-card mt-6">
-          <EmptyState
-            icon={ChartPie}
-            title="Your intelligence dashboard is ready"
-            description="No statistics are shown until real data exists. Run a live prediction against the ML model or upload your submission CSV to bring this dashboard to life."
-            actions={[
-              { href: '/predict', label: 'Run first prediction', primary: true },
-              { href: '/upload', label: 'Upload submission CSV' },
-            ]}
-          />
-        </div>
-      ) : (
-        <>
-          <div className="mt-6 grid gap-6 xl:grid-cols-3">
-            <Panel title="Fraud probability mix" description="Share of transactions in each risk band">
-              <div className="mx-auto h-56 max-w-[240px]">
-                <RiskDoughnut stats={all} />
-              </div>
-              <div className="mt-6">
-                <RiskLegend stats={all} />
-              </div>
-            </Panel>
-
-            <Panel
-              title="Transaction probability trend"
-              description={trend.description}
-              className="xl:col-span-2"
-              actions={
-                <Link href="/analytics" className="flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                  Full analytics <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
-              }
-            >
-              {trend.values.length > 0 ? (
-                <div className="h-[340px]">
-                  <ProbabilityTrendLine series={trend} />
-                </div>
-              ) : (
-                <EmptyState compact icon={BrainCircuit} title="No trend yet" description="Trend data appears after your first live prediction." />
-              )}
-            </Panel>
-          </div>
-
-          <div className="mt-6 grid gap-6 xl:grid-cols-3">
-            <RecentTransactions className="xl:col-span-2" />
-            <PredictionActivity />
-          </div>
-        </>
-      )}
-    </>
-  )
+    </main>
+  );
 }

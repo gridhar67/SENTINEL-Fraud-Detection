@@ -1,14 +1,22 @@
 import pickle
 from pathlib import Path
+from typing import Any
+import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ConfigDict
+# --------------------------------------------------
+# SENTINEL API
+# --------------------------------------------------
 app = FastAPI(
-    title="SENTINEL - Fraud Risk Analysis API",
-    description="Classifies existing fraud probability scores into risk levels",
-    version="1.0"
+    title="SENTINEL - AI Fraud Detection API",
+    description="AI-powered transaction fraud prediction",
+    version="2.0"
 )
-# CORS configuration
+@app.get("/health")
+def health_check():
+    return {"status": "online"}
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -17,57 +25,146 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-# Load existing threshold configuration
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "models" / "fraud_model.pkl"
+
+# Load newly trained ML model
+MODEL_PATH = BASE_DIR / "models" / "sentinel_model.pkl"
 
 if not MODEL_PATH.exists():
-    raise FileNotFoundError(f"Model file not found: {MODEL_PATH}")
+    raise FileNotFoundError(f"Model not found: {MODEL_PATH}")
 
 with open(MODEL_PATH, "rb") as file:
-    model_data = pickle.load(file)
+    sentinel_model = pickle.load(file)
 
-if not isinstance(model_data, dict):
-    raise ValueError("Invalid pickle file format")
+FEATURES = list(sentinel_model.feature_names_in_)
 
-if model_data.get("model_type") != "probability_threshold_classifier":
-    raise ValueError("Unsupported model format")
+print("SENTINEL ML MODEL LOADED")
+print("Expected features:", len(FEATURES))
 
-thresholds = model_data["thresholds"]
 
-low_threshold = float(thresholds["low"])
-high_threshold = float(thresholds["high"])
+# --------------------------------------------------
+# REQUEST SCHEMAS
+# --------------------------------------------------
 
-if not 0 <= low_threshold <= high_threshold <= 1:
-    raise ValueError("Invalid risk thresholds in model file")
-# API input
-class TransactionData(BaseModel):
+class TransactionRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
+
+    transaction_id: str = Field(min_length=1)
+    features: dict[str, Any]
+
+
+class ExistingScoreRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     TransactionID: str = Field(min_length=1)
     isFraud: float = Field(ge=0, le=1)
-# Home route
+
+
+# --------------------------------------------------
+# HOME ROUTE
+# --------------------------------------------------
+
 @app.get("/")
 def home():
     return {
-        "message": "SENTINEL Fraud Risk API is running!",
-        "status": "success"
+        "message": "SENTINEL AI Fraud Detection API is running!",
+        "status": "success",
+        "model": "Random Forest",
+        "features": len(FEATURES)
     }
-# Prediction / risk classification route
+
+
+# --------------------------------------------------
+# NEW AI FRAUD PREDICTION
+# --------------------------------------------------
+
 @app.post("/predict")
-def predict(data: TransactionData):
+def predict(data: TransactionRequest):
+
+    try:
+        supplied_features = data.features
+
+        missing = [
+            feature for feature in FEATURES
+            if feature not in supplied_features
+        ]
+
+        if missing:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "message": "Missing transaction features",
+                    "missing_features": missing
+                }
+            )
+
+        # Arrange features in the exact training order
+        input_data = pd.DataFrame(
+            [{feature: supplied_features[feature]
+              for feature in FEATURES}],
+            columns=FEATURES
+        )
+
+        # Calculate fraud probability
+        probability = float(
+            sentinel_model.predict_proba(input_data)[0][1]
+        )
+
+        prediction = int(sentinel_model.predict(input_data)[0])
+
+        # Risk classification
+        if probability >= 0.50:
+            risk_level = "High Risk"
+        elif probability >= 0.20:
+            risk_level = "Medium Risk"
+        else:
+            risk_level = "Low Risk"
+
+        return {
+            "TransactionID": data.transaction_id,
+            "Fraud_Probability": round(probability, 6),
+            "Fraud_Percentage": round(probability * 100, 2),
+            "Prediction": prediction,
+            "Risk_Level": risk_level,
+            "Result": (
+                "Fraudulent" if prediction == 1
+                else "Legitimate"
+            ),
+            "Message": "Transaction analyzed using SENTINEL ML model",
+            "Input_Type": "New transaction features"
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        )
+
+
+# --------------------------------------------------
+# OLD PROBABILITY CLASSIFICATION ENDPOINT
+# --------------------------------------------------
+
+@app.post("/predict-score")
+def predict_existing_score(data: ExistingScoreRequest):
+
     probability = data.isFraud
-    if probability >= high_threshold:
+
+    if probability >= 0.50:
         risk_level = "High Risk"
-    elif probability >= low_threshold:
+    elif probability >= 0.20:
         risk_level = "Medium Risk"
     else:
         risk_level = "Low Risk"
     return {
         "TransactionID": data.TransactionID,
-        "Fraud_Probability": round(probability, 6),
+        "Fraud_Probability": probability,
         "Fraud_Percentage": round(probability * 100, 2),
         "Risk_Level": risk_level,
         "Result": risk_level,
-        "Message": "Existing fraud probability classified successfully",
+        "Message": "Existing probability classified successfully",
         "Input_Type": "Existing CSV prediction probability"
     }

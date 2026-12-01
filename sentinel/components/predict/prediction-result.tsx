@@ -13,7 +13,12 @@ import {
 
 import { RiskBadge } from '@/components/shared/risk-badge'
 import { RiskGauge } from '@/components/shared/risk-gauge'
-import type { ApiErrorKind } from '@/lib/api'
+type ApiErrorKind=
+|'config'
+|'timeout'
+|'invalid'
+|'http'
+|'network'
 import {
   formatPercent,
   formatTime,

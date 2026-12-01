@@ -34,3 +34,18 @@ wheels/
 # OS files
 .DS_Store
 Thumbs.db
+# Sensitive environment files
+.env
+.env.*
+!.env.example
+sentinel/.env
+sentinel/.env.*
+
+# Large local dataset
+credit_card_fraud_detection_2026.csv
+
+# Empty temporary file
+detect
+
+# Frontend dependencies
+sentinel/node_modules/
