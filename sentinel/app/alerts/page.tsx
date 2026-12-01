@@ -6,7 +6,7 @@ import {
   predictTransaction,
   type SentinelResponse,
   type SentinelFeatures,
-} from "../../lib/sentinel-api";const sampleFeatures: SentinelFeatures = {
+} from "@/lib/api";const sampleFeatures: SentinelFeatures = {
   transaction_amount: 25000,
   merchant_category: "online",
   merchant_country: "US",
