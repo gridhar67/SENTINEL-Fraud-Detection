@@ -1,6 +1,6 @@
 export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://sentinel-fraud-detection-m8cw-abwpdw4b0.vercel.app"
+  "https://sentinel-backend-six.vercel.app"
 ).replace(/\/+$/, "");
 export const PREDICT_ENDPOINT='${API_URL}/predict';
 export class ApiError extends Error {
